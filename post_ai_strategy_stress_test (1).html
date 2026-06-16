@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="An interactive post-AI strategy stress test for examining which strategic assumptions remain useful under structural change." />
+  <title>Post‑AI Strategy Stress Test</title>
+  <style>
+    :root {
+      --paper: #f2efe8;
+      --paper-2: #e7e1d5;
+      --ink: #10110f;
+      --muted: #5f625b;
+      --line: rgba(16, 17, 15, 0.16);
+      --accent: #ff5a36;
+      --accent-soft: #ffd3c8;
+      --signal: #d7ff55;
+      --deep: #171b18;
+      --radius: 18px;
+      --shadow: 0 18px 55px rgba(16, 17, 15, 0.12);
+      --max: 1220px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 5%, rgba(255, 90, 54, 0.08), transparent 25rem),
+        linear-gradient(180deg, var(--paper) 0%, #ece8df 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 999;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: white;
+      transform: translateY(-150%);
+      transition: transform .2s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      width: min(var(--max), calc(100% - 32px));
+      margin: auto;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+      color: var(--signal);
+      font-size: 13px;
+      box-shadow: inset 0 0 0 7px rgba(215,255,85,.14);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 270px;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(16,17,15,.09);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
+
+    main { overflow: clip; }
+    section {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 92px 0;
+      scroll-margin-top: 75px;
+    }
+
+    .hero { padding-top: 72px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 22px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 1040px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.1rem, 8vw, 7.4rem);
+      line-height: .88;
+      letter-spacing: -0.065em;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+    .hero-intro {
+      max-width: 760px;
+      font-size: clamp(1.08rem, 2vw, 1.38rem);
+      color: var(--muted);
+      margin-bottom: 44px;
+    }
+
+    .frame-lab {
+      background: rgba(255,255,255,.42);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .frame-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 440px;
+    }
+    .frame-panel {
+      padding: clamp(28px, 5vw, 58px);
+      transition: opacity .2s ease, transform .25s ease, filter .25s ease;
+    }
+    .frame-panel:first-child { border-right: 1px solid var(--line); }
+    .frame-panel.structural { background: var(--deep); color: white; }
+    .frame-number {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 4rem;
+      line-height: 1;
+      opacity: .18;
+      margin-bottom: 26px;
+    }
+    .frame-panel h2 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: .95;
+      letter-spacing: -.04em;
+      margin-bottom: 24px;
+    }
+    .frame-panel ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .frame-panel li {
+      padding: 11px 0;
+      border-top: 1px solid currentColor;
+      border-color: color-mix(in srgb, currentColor 16%, transparent);
+      font-size: 1rem;
+    }
+    .frame-panel li::before { content: "→"; margin-right: 10px; color: var(--accent); }
+    .structural li::before { color: var(--signal); }
+
+    .frame-control {
+      padding: 24px clamp(24px, 5vw, 58px) 30px;
+      border-top: 1px solid var(--line);
+      background: rgba(242,239,232,.8);
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .control-label {
+      min-width: 120px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .spectrum {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .frame-readout {
+      margin-top: 16px;
+      font-family: Georgia, serif;
+      font-size: clamp(1.2rem, 3vw, 1.75rem);
+      letter-spacing: -.02em;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 430px);
+      gap: 40px;
+      align-items: end;
+      margin-bottom: 42px;
+    }
+    .section-head h2 {
+      font-family: Georgia, serif;
+      font-size: clamp(2.5rem, 6vw, 5.7rem);
+      line-height: .92;
+      letter-spacing: -.055em;
+      font-weight: 500;
+      margin-bottom: 0;
+    }
+    .section-head p { color: var(--muted); margin-bottom: 4px; }
+
+    .assumption-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .assumption-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 16px;
+      align-items: start;
+      min-height: 160px;
+      padding: 24px;
+      background: rgba(255,255,255,.4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .assumption-card:hover { transform: translateY(-3px); }
+    .assumption-card:has(input:checked) {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .assumption-card input {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0;
+    }
+    .assumption-card input::after {
+      content: "×";
+      font-size: 21px;
+      line-height: 1;
+      transform: scale(0) rotate(-90deg);
+      transition: transform .18s ease;
+      color: var(--signal);
+    }
+    .assumption-card input:checked::after { transform: scale(1) rotate(0); }
+    .assumption-card strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 9px;
+      letter-spacing: -.02em;
+    }
+    .assumption-card span { color: var(--muted); font-size: .92rem; }
+    .assumption-card:has(input:checked) span { color: rgba(255,255,255,.62); }
+
+    .score-strip {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper-2);
+    }
+    .score-number {
+      font-family: Georgia, serif;
+      font-size: 3.4rem;
+      line-height: 1;
+      min-width: 78px;
+    }
+    .score-meter {
+      height: 13px;
+      background: rgba(16,17,15,.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .score-meter > div {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
+    .score-text { max-width: 280px; color: var(--muted); font-size: .9rem; }
+
+    .simulator-shell {
+      display: grid;
+      grid-template-columns: minmax(320px, .85fr) minmax(0, 1.15fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .controls-panel, .consequence-panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .controls-panel { background: rgba(255,255,255,.38); }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .sim-control {
+      padding: 18px 24px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sim-control:last-child { border-bottom: 0; }
+    .sim-label-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .sim-label-row label { font-weight: 720; }
+    .sim-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sim-help { color: var(--muted); font-size: .82rem; margin-top: 7px; }
+
+    .consequence-panel {
+      background: var(--deep);
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+    .consequence-panel .panel-title { border-color: rgba(255,255,255,.13); }
+    .rupture-badge {
+      padding: 5px 9px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 99px;
+      color: var(--signal);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .chain {
+      padding: 30px;
+      display: grid;
+      gap: 12px;
+      flex: 1;
+    }
+    .chain-node {
+      position: relative;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 15px;
+      padding: 17px 18px;
+      background: rgba(255,255,255,.04);
+      transition: transform .2s ease, background .2s ease;
+    }
+    .chain-node:not(:last-child)::after {
+      content: "↓";
+      position: absolute;
+      left: 50%;
+      bottom: -19px;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      z-index: 3;
+    }
+    .chain-node small {
+      display: block;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 10px;
+      color: rgba(255,255,255,.48);
+    }
+    .chain-node strong { font-size: 1.05rem; }
+    .system-signal {
+      margin: 0 30px 30px;
+      padding: 20px;
+      background: var(--signal);
+      color: var(--ink);
+      border-radius: 15px;
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .map-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(290px, .7fr);
+      gap: 18px;
+    }
+    .power-map {
+      position: relative;
+      min-height: 650px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px),
+        rgba(255,255,255,.35);
+      background-size: 44px 44px;
+      overflow: hidden;
+    }
+    .map-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      box-shadow: 0 0 0 22px rgba(16,17,15,.07);
+      z-index: 2;
+    }
+    .map-line {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1px;
+      height: 40%;
+      background: rgba(16,17,15,.22);
+      transform-origin: top;
+    }
+    .power-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 122px;
+      min-height: 74px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--paper);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 10px;
+      font-weight: 730;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, color .18s ease;
+      z-index: 3;
+    }
+    .power-node:hover, .power-node[aria-pressed="true"] {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .node-compute { left: 50%; top: 12%; }
+    .node-energy { left: 77%; top: 19%; }
+    .node-models { left: 88%; top: 42%; }
+    .node-interfaces { left: 80%; top: 72%; }
+    .node-distribution { left: 58%; top: 87%; }
+    .node-regulation { left: 31%; top: 84%; }
+    .node-trust { left: 12%; top: 62%; }
+    .node-data { left: 15%; top: 31%; }
+    .node-standards { left: 31%; top: 14%; }
+
+    .map-detail {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 30px;
+      min-height: 650px;
+      display: flex;
+      flex-direction: column;
+    }
+    .map-detail .kicker {
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 850;
+      letter-spacing: .12em;
+    }
+    .map-detail h3 {
+      margin-top: auto;
+      font-family: Georgia, serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: .9;
+      letter-spacing: -.045em;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .map-detail p { color: var(--muted); font-size: 1rem; }
+    .detail-list {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+    .detail-list li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .detail-list strong { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+
+    .output-shell {
+      background: var(--deep);
+      color: white;
+      padding: clamp(28px, 5vw, 62px);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+    }
+    .output-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 25px;
+      align-items: flex-start;
+      margin-bottom: 38px;
+    }
+    .output-title h2 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      line-height: .9;
+      letter-spacing: -.055em;
+      margin-bottom: 18px;
+    }
+    .output-title p { max-width: 720px; color: rgba(255,255,255,.58); }
+    .output-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid rgba(255,255,255,.27);
+      border-radius: 99px;
+      background: transparent;
+      color: white;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease;
+    }
+    .btn:hover { background: white; color: var(--ink); }
+    .btn.primary { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+    .btn.primary:hover { background: white; }
+
+    .diagnosis {
+      border-top: 1px solid rgba(255,255,255,.16);
+      border-bottom: 1px solid rgba(255,255,255,.16);
+      padding: 28px 0;
+      margin-bottom: 26px;
+      font-family: Georgia, serif;
+      font-size: clamp(1.45rem, 3vw, 2.35rem);
+      line-height: 1.18;
+      color: var(--signal);
+    }
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .strategy-card {
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 16px;
+      padding: 22px;
+      background: rgba(255,255,255,.035);
+    }
+    .strategy-card h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      color: rgba(255,255,255,.55);
+      margin-bottom: 18px;
+    }
+    .strategy-card ul { margin: 0; padding-left: 18px; }
+    .strategy-card li { margin-bottom: 12px; }
+
+    .footer {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 60px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer strong { color: var(--ink); }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 999;
+      background: var(--ink);
+      color: white;
+      padding: 13px 17px;
+      border-radius: 12px;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: transform .25s ease, opacity .25s ease;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .frame-grid, .simulator-shell, .map-shell { grid-template-columns: 1fr; }
+      .frame-panel:first-child { border-right: 0; border-bottom: 1px solid var(--line); }
+      .section-head { grid-template-columns: 1fr; align-items: start; }
+      .map-detail { min-height: 430px; }
+      .strategy-grid { grid-template-columns: 1fr; }
+      .output-top { flex-direction: column; }
+      .score-strip { grid-template-columns: auto 1fr; }
+      .score-text { grid-column: 1 / -1; max-width: none; }
+    }
+
+    @media (max-width: 680px) {
+      section { width: min(100% - 22px, var(--max)); padding: 68px 0; }
+      .topbar-inner { width: min(100% - 22px, var(--max)); }
+      .progress-wrap { min-width: 100px; }
+      .progress-label { display: none; }
+      .assumption-grid { grid-template-columns: 1fr; }
+      .frame-control .control-row { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .control-label { min-width: 0; }
+      .power-map { min-height: 520px; }
+      .power-node { width: 96px; min-height: 60px; font-size: .78rem; }
+      .map-center { width: 120px; height: 120px; font-size: 1rem; }
+      .node-models { left: 86%; }
+      .node-trust { left: 14%; }
+      .footer { flex-direction: column; }
+    }
+
+    @media print {
+      .topbar, .hero, #assumptions, #simulator, #power, .output-actions, .footer { display: none !important; }
+      body { background: white; }
+      #output { padding: 0; width: 100%; }
+      .output-shell { box-shadow: none; border-radius: 0; min-height: 100vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#assumptions">Skip to stress test</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">AI</span> Post‑AI Strategy Stress Test</div>
+      <div class="progress-wrap" aria-label="Page progress">
+        <span class="progress-label">Your analysis</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="frame">
+      <div class="eyebrow">A strategy tool for structural uncertainty</div>
+      <h1>What if AI changes the game—not just your score?</h1>
+      <p class="hero-intro">Most AI strategy asks how to absorb a new capability. This tool asks a harder question: which parts of your strategic world are you mistakenly treating as permanent?</p>
+
+      <div class="frame-lab">
+        <div class="frame-grid">
+          <article class="frame-panel tame" id="tamePanel">
+            <span class="frame-number">01</span>
+            <h2>Tame AI strategy</h2>
+            <ul>
+              <li>Find use cases</li>
+              <li>Capture productivity gains</li>
+              <li>Adapt the workforce</li>
+              <li>Build governance</li>
+              <li>Improve the operating model</li>
+            </ul>
+          </article>
+          <article class="frame-panel structural" id="structuralPanel">
+            <span class="frame-number">02</span>
+            <h2>Structural AI strategy</h2>
+            <ul>
+              <li>Test whether firm boundaries still hold</li>
+              <li>Track where value and power migrate</li>
+              <li>Model cognition as a falling-cost input</li>
+              <li>Identify new standards and chokepoints</li>
+              <li>Prepare for categories to dissolve</li>
+            </ul>
+          </article>
+        </div>
+        <div class="frame-control">
+          <div class="control-row">
+            <label class="control-label" for="frameSlider">Your working frame</label>
+            <input id="frameSlider" type="range" min="0" max="100" value="48" aria-describedby="frameReadout" />
+          </div>
+          <div class="spectrum"><span>Change in degree</span><span>Change in kind</span></div>
+          <div class="frame-readout" id="frameReadout" aria-live="polite">You are treating AI as a contested transition—not yet a full rupture.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assumptions">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">01 — Assumption audit</div>
+          <h2>What must remain stable for your strategy to work?</h2>
+        </div>
+        <p>Select every assumption your current strategy quietly depends on. The goal is not to predict collapse; it is to expose hidden structural dependencies.</p>
+      </div>
+
+      <div class="assumption-grid" id="assumptionGrid">
+        <label class="assumption-card">
+          <input type="checkbox" value="firm" />
+          <span><strong>The firm remains the main container of work</strong><span>Coordination, production and ownership continue to sit inside recognizable organizational boundaries.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="industry" />
+          <span><strong>Industries retain clear boundaries</strong><span>Competitors, suppliers and customers remain legible enough to map using familiar sector logic.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="labor" />
+          <span><strong>People remain the primary source of cognition</strong><span>Roles, headcount and expertise continue to be useful proxies for productive capacity.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="rivals" />
+          <span><strong>Competitors remain comparable</strong><span>Benchmarking still works because rivals have roughly similar structures, constraints and cost bases.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="planning" />
+          <span><strong>Planning horizons remain meaningful</strong><span>The environment changes slowly enough for annual plans and staged transformation programmes to retain value.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="value" />
+          <span><strong>Value stays with today’s participants</strong><span>Incumbent firms can capture AI gains rather than losing them to compute, standards, interfaces or distribution.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="management" />
+          <span><strong>Management remains a coordination bottleneck</strong><span>Supervision, prioritisation and decision rights remain scarce enough to justify inherited hierarchies.</span></span>
+        </label>
+        <label class="assumption-card">
+          <input type="checkbox" value="state" />
+          <span><strong>The state keeps its current leverage</strong><span>Institutions can still observe, regulate and tax the key units through which economic activity occurs.</span></span>
+        </label>
+      </div>
+
+      <div class="score-strip" aria-live="polite">
+        <div class="score-number" id="assumptionScore">0</div>
+        <div class="score-meter"><div id="assumptionMeter"></div></div>
+        <div class="score-text" id="assumptionText">Select the assumptions that underpin your current strategy.</div>
+      </div>
+    </section>
+
+    <section id="simulator">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">02 — Structural simulator</div>
+          <h2>Change the economics beneath the organisation.</h2>
+        </div>
+        <p>Adjust the cost and concentration of key inputs. The simulator translates those changes into a plausible strategic consequence chain.</p>
+      </div>
+
+      <div class="simulator-shell">
+        <div class="controls-panel">
+          <div class="panel-title"><span>System variables</span><span>0—100</span></div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="cognition">Cognition becomes cheap</label><span class="sim-value" id="cognitionVal">72</span></div>
+            <input type="range" id="cognition" min="0" max="100" value="72" />
+            <div class="sim-help">How sharply does the marginal cost of analysis, synthesis and reasoning fall?</div>
+          </div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="coordination">Coordination becomes cheap</label><span class="sim-value" id="coordinationVal">58</span></div>
+            <input type="range" id="coordination" min="0" max="100" value="58" />
+            <div class="sim-help">How much can agents coordinate complex work without inherited management layers?</div>
+          </div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="autonomy">Autonomous execution</label><span class="sim-value" id="autonomyVal">46</span></div>
+            <input type="range" id="autonomy" min="0" max="100" value="46" />
+            <div class="sim-help">How reliably can systems act, transact and complete workflows with minimal supervision?</div>
+          </div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="compute">Compute concentration</label><span class="sim-value" id="computeVal">79</span></div>
+            <input type="range" id="compute" min="0" max="100" value="79" />
+            <div class="sim-help">How concentrated are the physical and financial substrates of advanced AI?</div>
+          </div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="distribution">Interface concentration</label><span class="sim-value" id="distributionVal">65</span></div>
+            <input type="range" id="distribution" min="0" max="100" value="65" />
+            <div class="sim-help">How strongly do a few interfaces mediate access to users, decisions and demand?</div>
+          </div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="regulation">Regulatory centralisation</label><span class="sim-value" id="regulationVal">42</span></div>
+            <input type="range" id="regulation" min="0" max="100" value="42" />
+            <div class="sim-help">How much strategic power moves toward states, licensing regimes and standards bodies?</div>
+          </div>
+          <div class="sim-control">
+            <div class="sim-label-row"><label for="data">Proprietary data advantage</label><span class="sim-value" id="dataVal">54</span></div>
+            <input type="range" id="data" min="0" max="100" value="54" />
+            <div class="sim-help">How defensible are scarce, trusted or context-rich data environments?</div>
+          </div>
+        </div>
+
+        <div class="consequence-panel">
+          <div class="panel-title"><span>Consequence chain</span><span class="rupture-badge" id="ruptureBadge">Transition</span></div>
+          <div class="chain" id="chain">
+            <div class="chain-node"><small>Input shift</small><strong id="chain1">Cognition becomes a low-cost, abundant input.</strong></div>
+            <div class="chain-node"><small>Operating effect</small><strong id="chain2">Small teams can perform work once reserved for larger organisations.</strong></div>
+            <div class="chain-node"><small>Structural effect</small><strong id="chain3">Firm boundaries weaken while infrastructure and interfaces gain leverage.</strong></div>
+            <div class="chain-node"><small>Strategic implication</small><strong id="chain4">Operating-model optimisation matters less than control of scarce chokepoints.</strong></div>
+          </div>
+          <div class="system-signal" id="systemSignal">The likely destination is not merely a more efficient version of today’s organisation.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="power">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">03 — Power migration</div>
+          <h2>Where might value move when cognition is abundant?</h2>
+        </div>
+        <p>Select a node to inspect why it may become strategically important, what assumption it breaks, and what signal to monitor.</p>
+      </div>
+
+      <div class="map-shell">
+        <div class="power-map" aria-label="Interactive map of potential AI-era chokepoints">
+          <div class="map-center">AI changes the cost of cognition</div>
+          <div class="map-line" style="transform: rotate(0deg)"></div>
+          <div class="map-line" style="transform: rotate(40deg)"></div>
+          <div class="map-line" style="transform: rotate(80deg)"></div>
+          <div class="map-line" style="transform: rotate(120deg)"></div>
+          <div class="map-line" style="transform: rotate(160deg)"></div>
+          <div class="map-line" style="transform: rotate(200deg)"></div>
+          <div class="map-line" style="transform: rotate(240deg)"></div>
+          <div class="map-line" style="transform: rotate(280deg)"></div>
+          <div class="map-line" style="transform: rotate(320deg)"></div>
+
+          <button class="power-node node-compute" data-node="compute" aria-pressed="true">Compute</button>
+          <button class="power-node node-energy" data-node="energy" aria-pressed="false">Energy</button>
+          <button class="power-node node-models" data-node="models" aria-pressed="false">Model access</button>
+          <button class="power-node node-interfaces" data-node="interfaces" aria-pressed="false">Interfaces</button>
+          <button class="power-node node-distribution" data-node="distribution" aria-pressed="false">Distribution</button>
+          <button class="power-node node-regulation" data-node="regulation" aria-pressed="false">Regulation</button>
+          <button class="power-node node-trust" data-node="trust" aria-pressed="false">Identity & trust</button>
+          <button class="power-node node-data" data-node="data" aria-pressed="false">Data environments</button>
+          <button class="power-node node-standards" data-node="standards" aria-pressed="false">Standards</button>
+        </div>
+
+        <aside class="map-detail" aria-live="polite">
+          <div class="kicker">Potential chokepoint</div>
+          <h3 id="detailTitle">Compute</h3>
+          <p id="detailWhy">When advanced cognition depends on capital-intensive infrastructure, the substrate can capture more value than many of the organisations using it.</p>
+          <ul class="detail-list">
+            <li><strong>Assumption broken</strong><span id="detailBreak">Productivity gains remain with the adopting firm.</span></li>
+            <li><strong>Signal to monitor</strong><span id="detailSignal">Training and inference cost, capacity reservation, accelerator access and supplier concentration.</span></li>
+            <li><strong>Move available now</strong><span id="detailMove">Secure durable access, reduce architectural dependence and map exposure to a small number of infrastructure providers.</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="output">
+      <div class="output-shell">
+        <div class="output-top">
+          <div class="output-title">
+            <div class="eyebrow" style="color:rgba(255,255,255,.55)">04 — Your rupture strategy</div>
+            <h2>Do not optimise what may be disappearing.</h2>
+            <p>This synthesis updates as you change the audit and simulator. It is a prompt for strategic debate—not a forecast.</p>
+          </div>
+          <div class="output-actions">
+            <button class="btn" id="resetBtn">Reset</button>
+            <button class="btn" id="copyBtn">Copy summary</button>
+            <button class="btn primary" id="printBtn">Print / save PDF</button>
+          </div>
+        </div>
+
+        <div class="diagnosis" id="diagnosis">Select assumptions above to generate a structural diagnosis.</div>
+
+        <div class="strategy-grid">
+          <article class="strategy-card">
+            <h3>Preserve</h3>
+            <ul id="preserveList"><li>Assets that remain valuable across several plausible futures.</li></ul>
+          </article>
+          <article class="strategy-card">
+            <h3>Experiment</h3>
+            <ul id="experimentList"><li>Low-cost tests of new operating and market structures.</li></ul>
+          </article>
+          <article class="strategy-card">
+            <h3>Prepare to abandon</h3>
+            <ul id="abandonList"><li>Assumptions that fail under plausible AI capability trajectories.</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div><strong>Post‑AI Strategy Stress Test</strong><br />A conceptual prototype for reasoning beyond incremental AI adoption.</div>
+    <div>Built from the argument that strategy itself may be adapted to a smaller, more stable world.</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Summary copied</div>
+
+  <script>
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+    const frameSlider = $('#frameSlider');
+    const frameReadout = $('#frameReadout');
+    const tamePanel = $('#tamePanel');
+    const structuralPanel = $('#structuralPanel');
+
+    function updateFrame() {
+      const v = Number(frameSlider.value);
+      tamePanel.style.opacity = String(1 - Math.max(0, v - 35) / 150);
+      structuralPanel.style.opacity = String(.58 + v / 238);
+      tamePanel.style.filter = `grayscale(${Math.max(0, v - 45)}%)`;
+      structuralPanel.style.transform = `scale(${0.985 + v / 7000})`;
+
+      if (v < 30) frameReadout.textContent = 'You are treating AI mainly as an adoption and efficiency challenge.';
+      else if (v < 65) frameReadout.textContent = 'You are treating AI as a contested transition—not yet a full rupture.';
+      else frameReadout.textContent = 'You are testing whether AI changes the strategic objects themselves.';
+      updateOutput();
+    }
+    frameSlider.addEventListener('input', updateFrame);
+
+    const assumptionInputs = $$('#assumptionGrid input');
+    const assumptionScore = $('#assumptionScore');
+    const assumptionMeter = $('#assumptionMeter');
+    const assumptionText = $('#assumptionText');
+
+    const assumptionCopy = {
+      firm: 'the firm remains the natural container of work',
+      industry: 'industry boundaries remain legible',
+      labor: 'human roles remain the main source of cognition',
+      rivals: 'competitors remain comparable',
+      planning: 'planning horizons remain stable',
+      value: 'AI value remains with incumbent participants',
+      management: 'management remains the coordination bottleneck',
+      state: 'the state retains its current instruments of leverage'
+    };
+
+    function selectedAssumptions() {
+      return assumptionInputs.filter(input => input.checked).map(input => input.value);
+    }
+
+    function updateAssumptions() {
+      const count = selectedAssumptions().length;
+      const pct = Math.round((count / assumptionInputs.length) * 100);
+      assumptionScore.textContent = count;
+      assumptionMeter.style.width = `${pct}%`;
+      if (count === 0) assumptionText.textContent = 'Select the assumptions that underpin your current strategy.';
+      else if (count <= 2) assumptionText.textContent = 'Your strategy has limited structural dependence—but inspect the selected assumptions closely.';
+      else if (count <= 5) assumptionText.textContent = 'Your strategy depends on several inherited structures remaining intact.';
+      else assumptionText.textContent = 'Your strategy is highly exposed to structural change, not merely execution risk.';
+      updateOutput();
+    }
+    assumptionInputs.forEach(input => input.addEventListener('change', updateAssumptions));
+
+    const simIds = ['cognition','coordination','autonomy','compute','distribution','regulation','data'];
+    const simInputs = Object.fromEntries(simIds.map(id => [id, $('#' + id)]));
+    const simValues = () => Object.fromEntries(simIds.map(id => [id, Number(simInputs[id].value)]));
+
+    const consequenceModes = {
+      infrastructure: {
+        one: 'Advanced cognition becomes abundant, but its substrate stays scarce and concentrated.',
+        two: 'Organisations gain capability while becoming more dependent on a small infrastructure layer.',
+        three: 'Value migrates from adopters toward compute, energy and model-access chokepoints.',
+        four: 'Strategic advantage depends on securing substrate access and reducing dependency—not only deploying tools.',
+        signal: 'The organisation may become more capable and less sovereign at the same time.'
+      },
+      autonomy: {
+        one: 'Cognition, coordination and execution all fall sharply in cost.',
+        two: 'Small agentic units can complete complex workflows without inherited management depth.',
+        three: 'Firm boundaries and job categories weaken as productive capacity decouples from headcount.',
+        four: 'The strategic unit shifts from workforce transformation to ownership of goals, permissions and scarce real-world access.',
+        signal: 'A smaller organisation may outperform a larger one before incumbents can resize their assumptions.'
+      },
+      interface: {
+        one: 'AI capability becomes widely available while access to users stays concentrated.',
+        two: 'A few interfaces increasingly mediate discovery, demand, advice and transactions.',
+        three: 'Industry boundaries blur while interface owners gain control over distribution and behavioural data.',
+        four: 'Direct customer relationships and privileged workflow positions matter more than isolated product features.',
+        signal: 'Your product may remain useful while your route to demand becomes someone else’s strategic asset.'
+      },
+      regulation: {
+        one: 'Capability advances under increasingly centralised standards, licensing and oversight.',
+        two: 'Compliance capacity and institutional access become prerequisites for deployment at scale.',
+        three: 'Power migrates toward states, standards bodies and actors able to shape acceptable use.',
+        four: 'Regulatory position becomes part of the product and operating model—not a downstream constraint.',
+        signal: 'The decisive competitive move may be rule formation rather than product differentiation.'
+      },
+      data: {
+        one: 'General cognition gets cheaper while trusted context remains scarce.',
+        two: 'Performance differences move toward proprietary environments, feedback loops and permissioned data.',
+        three: 'The moat shifts from model access to context quality, verification and embedded workflow rights.',
+        four: 'Strategy should prioritise unique learning loops and institutional trust over generic AI capability.',
+        signal: 'Abundant intelligence raises the value of scarce context.'
+      },
+      transition: {
+        one: 'Cognition becomes a lower-cost input, but capability remains uneven and supervised.',
+        two: 'Existing organisations improve faster than their boundaries dissolve.',
+        three: 'Operating models change while most industries and institutional categories remain recognisable.',
+        four: 'Run adoption and structural experiments in parallel; do not confuse the transition with the destination.',
+        signal: 'The current period may reward efficiency while quietly creating the conditions that later undermine it.'
+      }
+    };
+
+    function dominantMode(v) {
+      const infra = (v.compute * 1.15 + (100 - v.cognition) * .15) / 1.3;
+      const autonomous = (v.cognition + v.coordination + v.autonomy) / 3;
+      const interfaceScore = (v.distribution * 1.2 + v.cognition * .3) / 1.5;
+      const regulationScore = (v.regulation * 1.15 + v.compute * .15) / 1.3;
+      const dataScore = (v.data * 1.15 + v.cognition * .2) / 1.35;
+      const scores = { infrastructure: infra, autonomy: autonomous, interface: interfaceScore, regulation: regulationScore, data: dataScore };
+      const [mode, score] = Object.entries(scores).sort((a,b) => b[1] - a[1])[0];
+      const overall = (v.cognition + v.coordination + v.autonomy + v.compute + v.distribution + v.regulation + v.data) / 7;
+      return overall < 47 ? ['transition', overall] : [mode, score];
+    }
+
+    function updateSimulator() {
+      const v = simValues();
+      simIds.forEach(id => $('#' + id + 'Val').textContent = v[id]);
+      const [mode] = dominantMode(v);
+      const c = consequenceModes[mode];
+      $('#chain1').textContent = c.one;
+      $('#chain2').textContent = c.two;
+      $('#chain3').textContent = c.three;
+      $('#chain4').textContent = c.four;
+      $('#systemSignal').textContent = c.signal;
+
+      const rupture = (v.cognition + v.coordination + v.autonomy + Math.max(v.compute, v.distribution, v.regulation)) / 4;
+      const badge = $('#ruptureBadge');
+      badge.textContent = rupture < 45 ? 'Incremental' : rupture < 68 ? 'Transition' : 'Rupture';
+      updateOutput();
+    }
+    simIds.forEach(id => simInputs[id].addEventListener('input', updateSimulator));
+
+    const powerDetails = {
+      compute: {
+        title: 'Compute',
+        why: 'When advanced cognition depends on capital-intensive infrastructure, the substrate can capture more value than many of the organisations using it.',
+        broken: 'Productivity gains remain with the adopting firm.',
+        signal: 'Training and inference cost, capacity reservation, accelerator access and supplier concentration.',
+        move: 'Secure durable access, reduce architectural dependence and map exposure to a small number of infrastructure providers.'
+      },
+      energy: {
+        title: 'Energy',
+        why: 'The physical cost of intelligence can make energy availability, grid access and site control strategic rather than merely operational.',
+        broken: 'Digital scaling is largely unconstrained by physical infrastructure.',
+        signal: 'Grid queues, data-centre power contracts, regional price divergence and permitting constraints.',
+        move: 'Treat energy access as a strategic input and include physical bottlenecks in digital-growth scenarios.'
+      },
+      models: {
+        title: 'Model access',
+        why: 'The ability to use frontier systems on reliable terms can become a dependency layer beneath products, workflows and institutions.',
+        broken: 'Core capability can be procured like ordinary software without strategic exposure.',
+        signal: 'Usage restrictions, model differentiation, switching cost, latency and policy changes.',
+        move: 'Build portability, preserve evaluation capability and avoid concentrating essential workflows in one model relationship.'
+      },
+      interfaces: {
+        title: 'Interfaces',
+        why: 'When AI mediates decisions and actions, the interface can shape what users see, choose and delegate—turning attention into control.',
+        broken: 'Product value reaches users through neutral channels.',
+        signal: 'Assistant adoption, default placement, embedded actions and the share of demand initiated through AI-mediated surfaces.',
+        move: 'Own a privileged interaction point or make your service indispensable inside the interfaces that do.'
+      },
+      distribution: {
+        title: 'Distribution',
+        why: 'Abundant creation increases competition for attention. The route to trusted demand may become scarcer than the ability to produce.',
+        broken: 'Superior output reliably produces market access.',
+        signal: 'Customer-acquisition concentration, platform dependence and AI-generated supply growth.',
+        move: 'Invest in direct relationships, embedded workflow presence and channels competitors cannot easily rent.'
+      },
+      regulation: {
+        title: 'Regulation',
+        why: 'Rules can determine who is permitted to deploy high-capability systems, under what liabilities, and with which verification burdens.',
+        broken: 'Regulation arrives after strategic choices are made.',
+        signal: 'Licensing regimes, liability shifts, audit requirements, public procurement and standards adoption.',
+        move: 'Build regulatory sensing and participate early where rules, tests and definitions are being formed.'
+      },
+      trust: {
+        title: 'Identity & trust',
+        why: 'As synthetic content and autonomous action expand, verified identity, provenance and permission become scarce coordinating resources.',
+        broken: 'Information and counterparties can be trusted through existing cues.',
+        signal: 'Fraud cost, provenance standards, credential adoption and demand for human or institutional verification.',
+        move: 'Own trusted claims, verification relationships and permission systems around high-stakes decisions.'
+      },
+      data: {
+        title: 'Data environments',
+        why: 'General intelligence can be abundant while high-quality context, feedback and permissioned operational data remain scarce.',
+        broken: 'Model access is the primary differentiator.',
+        signal: 'Feedback-loop quality, data rights, ground-truth access and context freshness.',
+        move: 'Create unique learning loops and protect the institutional relationships that generate trusted context.'
+      },
+      standards: {
+        title: 'Standards',
+        why: 'Standards define interoperability, acceptable behaviour and measurement—often deciding which actors can scale across an ecosystem.',
+        broken: 'Market categories and technical interfaces emerge neutrally.',
+        signal: 'Protocol adoption, evaluation benchmarks, certification rules and procurement requirements.',
+        move: 'Shape standards early and avoid architectures that make your role optional once interoperability arrives.'
+      }
+    };
+
+    $$('.power-node').forEach(button => {
+      button.addEventListener('click', () => {
+        $$('.power-node').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        const d = powerDetails[button.dataset.node];
+        $('#detailTitle').textContent = d.title;
+        $('#detailWhy').textContent = d.why;
+        $('#detailBreak').textContent = d.broken;
+        $('#detailSignal').textContent = d.signal;
+        $('#detailMove').textContent = d.move;
+      });
+    });
+
+    function listHtml(items) {
+      return items.map(item => `<li>${item}</li>`).join('');
+    }
+
+    function updateOutput() {
+      const selected = selectedAssumptions();
+      const v = simValues();
+      const frame = Number(frameSlider.value);
+      const rupture = Math.round((v.cognition + v.coordination + v.autonomy + Math.max(v.compute, v.distribution, v.regulation)) / 4);
+
+      if (!selected.length) {
+        $('#diagnosis').textContent = 'Select assumptions above to generate a structural diagnosis.';
+      } else {
+        const lead = selected.slice(0, 2).map(k => assumptionCopy[k]);
+        const riskLevel = selected.length >= 6 || rupture > 72 ? 'highly' : selected.length >= 3 || rupture > 55 ? 'materially' : 'selectively';
+        $('#diagnosis').textContent = `Your strategy is ${riskLevel} dependent on ${lead.join(' and ')}. Under this scenario, the greater risk is not slow adoption but optimising structures whose economic role is weakening.`;
+      }
+
+      const preserve = [];
+      const experiment = [];
+      const abandon = [];
+
+      preserve.push('Trusted customer relationships and permissions that survive changes in production technology.');
+      if (v.data >= 55) preserve.push('Proprietary context, feedback loops and verified operational data.');
+      if (v.regulation >= 55) preserve.push('Institutional legitimacy, compliance capability and access to rule-forming forums.');
+      if (v.distribution >= 60) preserve.push('Direct distribution and embedded workflow positions.');
+      if (v.compute >= 70) preserve.push('Durable access to compute, energy and resilient technical architecture.');
+      if (preserve.length < 3) preserve.push('Options that remain useful across both incremental and structural scenarios.');
+
+      experiment.push('Run a small autonomous unit with radically reduced coordination and management overhead.');
+      if (selected.includes('firm')) experiment.push('Test work that crosses the firm boundary through agents, partners and shared infrastructure.');
+      if (selected.includes('industry')) experiment.push('Map competitors by capability and chokepoint control rather than inherited industry category.');
+      if (selected.includes('labor') || v.autonomy > 55) experiment.push('Rebuild one workflow around machine capacity first, then define the residual human role.');
+      if (v.distribution > 55) experiment.push('Prototype an AI-mediated route to demand that does not depend on today’s interface hierarchy.');
+      if (v.compute > 65) experiment.push('Stress-test the business under restricted or sharply repriced model and compute access.');
+      if (experiment.length < 3) experiment.push('Pair every productivity initiative with one experiment that tests a structural assumption.');
+
+      if (selected.includes('planning')) abandon.push('The belief that annual planning cycles are fast enough for all important strategic choices.');
+      if (selected.includes('rivals')) abandon.push('Benchmarking that assumes tomorrow’s rivals will resemble today’s firms.');
+      if (selected.includes('management')) abandon.push('Management layers justified mainly by information scarcity and coordination friction.');
+      if (selected.includes('value')) abandon.push('The assumption that deploying AI is sufficient to capture the value it creates.');
+      if (selected.includes('labor')) abandon.push('Headcount and inherited job categories as the primary map of productive capacity.');
+      if (selected.includes('industry')) abandon.push('Industry boundaries as the default frame for competition and adjacency.');
+      if (selected.includes('state')) abandon.push('The expectation that current institutional instruments automatically preserve state leverage.');
+      if (selected.includes('firm')) abandon.push('The firm boundary as the unquestioned unit of analysis.');
+      if (!abandon.length) abandon.push('Any strategic claim that has not been tested against a change-in-kind scenario.');
+
+      $('#preserveList').innerHTML = listHtml(preserve.slice(0, 4));
+      $('#experimentList').innerHTML = listHtml(experiment.slice(0, 5));
+      $('#abandonList').innerHTML = listHtml(abandon.slice(0, 5));
+    }
+
+    function summaryText() {
+      const section = title => `${title}\n${$$(`#${title.toLowerCase().replaceAll(' ','')}List li`).map(li => '• ' + li.textContent).join('\n')}`;
+      return [
+        'POST-AI STRATEGY STRESS TEST',
+        '',
+        'DIAGNOSIS',
+        $('#diagnosis').textContent,
+        '',
+        'PRESERVE',
+        ...$$('#preserveList li').map(li => '• ' + li.textContent),
+        '',
+        'EXPERIMENT',
+        ...$$('#experimentList li').map(li => '• ' + li.textContent),
+        '',
+        'PREPARE TO ABANDON',
+        ...$$('#abandonList li').map(li => '• ' + li.textContent)
+      ].join('\n');
+    }
+
+    const toast = $('#toast');
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    $('#copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(summaryText());
+        showToast('Summary copied');
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = summaryText();
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+        showToast('Summary copied');
+      }
+    });
+
+    $('#printBtn').addEventListener('click', () => window.print());
+    $('#resetBtn').addEventListener('click', () => {
+      frameSlider.value = 48;
+      assumptionInputs.forEach(input => input.checked = false);
+      const defaults = { cognition:72, coordination:58, autonomy:46, compute:79, distribution:65, regulation:42, data:54 };
+      Object.entries(defaults).forEach(([id, value]) => simInputs[id].value = value);
+      updateFrame();
+      updateAssumptions();
+      updateSimulator();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Stress test reset');
+    });
+
+    const progressFill = $('#progressFill');
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+      progressFill.style.width = `${pct}%`;
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true });
+
+    updateFrame();
+    updateAssumptions();
+    updateSimulator();
+    updateProgress();
+  </script>
+</body>
+</html>
